@@ -1,7 +1,7 @@
-# Malleus Daemonum
+# ![Malleus Daemonum. Knock first.](.github/assets/banner.svg)
 
-*Malleus daemonum*, "hammer of demons". Knock *first*: Malleus checks an agent file for
-trouble before anyone runs it. It reads one file, or compares a changed agent with the
+*Malleus daemonum*, "hammer of demons". Malleus checks an agent file for trouble
+before anyone runs it. It reads one file, or compares a changed agent with the
 version before it. No model is involved, and Malleus changes nothing.
 
 In the loop it stands between the fix and the retest. A fix that
