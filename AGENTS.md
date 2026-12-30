@@ -11,6 +11,9 @@ the agent file, its text, its tools, checking, comparing, the command line.
 - Do not judge how a rule is worded: there is no evidence yet for what works.
 - A comparison must show every change to the text and the settings, as trouble or as a
   note. A change to that needs a test that tries to get past it.
+- `tests/agent-files` is a copy that other books have too. Change a file or an
+  expectation there only together with the other copies, and add a file for every new
+  way to write an agent file. A new name for a tool goes into `expected.json` first.
 - Text from an agent file must not be able to add a line to the report.
 - The JSON result says the same as the text and the exit code. A change to its fields
   needs a new `format` name.

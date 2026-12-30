@@ -1,0 +1,140 @@
+{
+  "about": "Agent files that every book must read in the same way. This folder is a copy in each book that reads agent files: keep the copies the same. `edit` and `shell` say what the file gives the agent in Claude Code or GitHub Copilot, not what one tool supports.",
+  "names": {
+    "read": [
+      "read",
+      "read/readfile"
+    ],
+    "edit": [
+      "edit",
+      "multiedit",
+      "write",
+      "notebookedit",
+      "editfiles",
+      "edit/editfiles",
+      "edit/createfile",
+      "edit/editnotebook"
+    ],
+    "shell": [
+      "bash",
+      "powershell",
+      "shell",
+      "execute",
+      "execute/runinterminal",
+      "execute/runtask",
+      "execute/createandruntask",
+      "runcommands",
+      "runinterminal",
+      "runtasks",
+      "terminalcommand"
+    ]
+  },
+  "files": {
+    "claude-read-edit.md": {
+      "reads": true,
+      "tools": [
+        "Read",
+        "Edit"
+      ],
+      "edit": true,
+      "shell": false
+    },
+    "copilot-list.md": {
+      "reads": true,
+      "tools": [
+        "read",
+        "edit/editFiles",
+        "search"
+      ],
+      "edit": true,
+      "shell": false
+    },
+    "read-only.md": {
+      "reads": true,
+      "tools": [
+        "Read",
+        "Grep"
+      ],
+      "edit": false,
+      "shell": false
+    },
+    "no-tools-line.md": {
+      "reads": true,
+      "tools": null,
+      "edit": true,
+      "shell": true
+    },
+    "every-tool.md": {
+      "reads": true,
+      "tools": [
+        "*"
+      ],
+      "edit": true,
+      "shell": true
+    },
+    "edit-denied.md": {
+      "reads": true,
+      "tools": [
+        "Read",
+        "Edit"
+      ],
+      "edit": false,
+      "shell": false
+    },
+    "write-and-shell.md": {
+      "reads": true,
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "edit": true,
+      "shell": true
+    },
+    "edit-with-a-limit.md": {
+      "reads": true,
+      "tools": [
+        "Read",
+        "Edit(docs/**)"
+      ],
+      "edit": true,
+      "shell": false
+    },
+    "copilot-shell.md": {
+      "reads": true,
+      "tools": [
+        "read",
+        "execute/runInTerminal"
+      ],
+      "edit": false,
+      "shell": true
+    },
+    "windows-line-endings.md": {
+      "reads": true,
+      "tools": [
+        "Read",
+        "Edit"
+      ],
+      "edit": true,
+      "shell": false
+    },
+    "byte-order-mark.md": {
+      "reads": true,
+      "tools": [
+        "Read",
+        "Edit"
+      ],
+      "edit": true,
+      "shell": false
+    },
+    "tools-twice.md": {
+      "reads": false
+    },
+    "no-frontmatter.md": {
+      "reads": false
+    },
+    "not-yaml.md": {
+      "reads": false
+    }
+  }
+}
