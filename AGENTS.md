@@ -12,6 +12,8 @@ the agent file, its text, its tools, checking, comparing, the command line.
 - A comparison must show every change to the text and the settings, as trouble or as a
   note. A change to that needs a test that tries to get past it.
 - Text from an agent file must not be able to add a line to the report.
+- The JSON result says the same as the text and the exit code. A change to its fields
+  needs a new `format` name.
 - `example/` is made by hand. Never present it as a real agent or a real fix.
 - Keep it one code file that can be read in one sitting. PyYAML is the only dependency;
   add no other without asking.

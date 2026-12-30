@@ -7,6 +7,7 @@ file is ever executed or followed.
 
 import argparse
 import difflib
+import json
 import re
 import sys
 from collections import Counter
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+FORMAT = "malleus-report-1"  # the JSON result that other tools read: see the README
 
 class ProblemError(Exception):
     """The file cannot be read as an agent file."""
@@ -266,22 +268,41 @@ def main(arguments=None):
     command = commands.add_parser("compare", help="compare a changed agent with the old one")
     command.add_argument("old", type=Path, help="the agent file before the fix")
     command.add_argument("new", type=Path, help="the agent file after the fix")
+    for command in commands.choices.values():
+        command.add_argument("--json", action="store_true", help="print the result as JSON")
     options = parser.parse_args(arguments)
 
+    report, problem = Report(), None
     try:
         if options.command == "check":
+            files = [options.agent]
             report = check(options.agent)
         else:
+            files = [options.old, options.new]
             report = compare(options.old, options.new)
     except (ProblemError, OSError) as error:
-        print(f"Problem: {error}", file=sys.stderr)
-        return 2
-    for line in report.trouble:
-        print(f"Trouble: {line}")
-    for line in report.notes:
-        print(f"Note: {line}")
-    print("Result: trouble" if report.trouble else "Result: no trouble found")
-    return 1 if report.trouble else 0
+        problem = str(error)
+        print(f"Problem: {problem}", file=sys.stderr)
+
+    result = "problem" if problem else "trouble" if report.trouble else "no_trouble_found"
+    if options.json:
+        # The same fields every time, so that a reader never has to guess.
+        print(json.dumps({
+            "format": FORMAT,
+            "command": options.command,
+            "files": [str(file) for file in files],
+            "result": result,
+            "trouble": report.trouble,
+            "notes": report.notes,
+            "problem": problem,
+        }, indent=2))
+    elif not problem:
+        for line in report.trouble:
+            print(f"Trouble: {line}")
+        for line in report.notes:
+            print(f"Note: {line}")
+        print("Result: trouble" if report.trouble else "Result: no trouble found")
+    return {"no_trouble_found": 0, "trouble": 1, "problem": 2}[result]
 
 
 if __name__ == "__main__":
