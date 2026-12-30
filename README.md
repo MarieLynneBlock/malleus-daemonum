@@ -31,6 +31,24 @@ uv run malleus.py compare example/before.agent.md example/bad-fix.agent.md
 | 1 | Trouble: look at it before you run the agent |
 | 2 | The file cannot be read as an agent file |
 
+Add `--json` to either command for a result that another tool can read. The exit code
+stays the same, and a problem is in the result too:
+
+```json
+{
+  "format": "malleus-report-1",
+  "command": "compare",
+  "files": ["example/before.agent.md", "example/good-fix.agent.md"],
+  "result": "no_trouble_found",
+  "trouble": [],
+  "notes": ["text added: If a bug blocks the release, report it and sign off as BLOCKED, however small the fix is"],
+  "problem": null
+}
+```
+
+`result` is `no_trouble_found`, `trouble` or `problem`. `files` holds the paths as they
+were given. Every field is always there.
+
 The tests:
 
 ```sh

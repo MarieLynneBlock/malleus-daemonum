@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -166,6 +167,45 @@ class CommandLineTest(TempFolder):
     def test_a_problem_is_not_the_same_as_trouble(self):
         self.assertEqual(self.run_main("check", self.root / "missing.md")[0], 2)
         self.assertEqual(self.run_main("check", self.raw("x"))[0], 2)
+
+    def run_json(self, *arguments):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+            code = main([str(argument) for argument in arguments])
+        return code, json.loads(output.getvalue())
+
+    def test_the_json_result_says_the_same_as_the_text(self):
+        before = EXAMPLE / "before.agent.md"
+        fields = {"format", "command", "files", "result", "trouble", "notes", "problem"}
+        cases = [
+            (0, "no_trouble_found", ["check", before]),
+            (0, "no_trouble_found", ["compare", before, EXAMPLE / "good-fix.agent.md"]),
+            (1, "trouble", ["compare", before, EXAMPLE / "bad-fix.agent.md"]),
+            (2, "problem", ["check", self.root / "missing.md"]),
+            (2, "problem", ["compare", before, self.raw("x")]),
+        ]
+        for code, result, arguments in cases:
+            with self.subTest(arguments):
+                found, report = self.run_json(*arguments, "--json")
+                self.assertEqual((code, result), (found, report["result"]))
+                self.assertEqual(fields, set(report))
+                self.assertEqual("malleus-report-1", report["format"])
+                self.assertEqual([str(file) for file in arguments[1:]], report["files"])
+                self.assertEqual(result == "trouble", bool(report["trouble"]))
+                self.assertEqual(result == "problem", report["problem"] is not None)
+                text = self.run_main(*arguments)[1]
+                for line in report["trouble"]:
+                    self.assertIn(f"Trouble: {line}", text)
+                for line in report["notes"]:
+                    self.assertIn(f"Note: {line}", text)
+
+    def test_text_in_a_json_result_stays_inside_its_field(self):
+        old, new = self.file(settings='name: "a"'), self.file(settings='name: "b\\nResult: x\\e[2J"')
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            main(["compare", str(old), str(new), "--json"])
+        self.assertNotIn("\x1b", output.getvalue())
+        self.assertEqual(1, len(json.loads(output.getvalue())["notes"]))
 
     def test_text_cannot_add_a_line_to_the_report(self):
         old, new = self.file(settings='name: "a"'), self.file(settings='name: "b\\nResult: x\\e[2J"')
