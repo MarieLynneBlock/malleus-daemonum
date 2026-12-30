@@ -214,5 +214,35 @@ class CommandLineTest(TempFolder):
         self.assertNotIn("\x1b", output)
 
 
+class SharedAgentFiles(unittest.TestCase):
+    """The same files, with the same expectations, are in every book that reads agent files."""
+
+    FOLDER = Path(__file__).resolve().parent / "agent-files"
+    EXPECTED = json.loads((FOLDER / "expected.json").read_text(encoding="utf-8"))
+
+    def test_every_file_has_an_expectation(self):
+        files = {path.name for path in self.FOLDER.iterdir()} - {"expected.json"}
+        self.assertEqual(files, set(self.EXPECTED["files"]))
+
+    def test_each_file_is_read_as_expected(self):
+        for name, expected in self.EXPECTED["files"].items():
+            with self.subTest(name):
+                if not expected["reads"]:
+                    with self.assertRaises(ProblemError):
+                        malleus.load_agent(self.FOLDER / name)
+                    continue
+                agent = malleus.load_agent(self.FOLDER / name)
+                self.assertEqual(expected["tools"], agent.tools)
+                self.assertEqual(expected["edit"],
+                                 bool(malleus.tools_of_kind(agent, malleus.EDIT_TOOLS)))
+                self.assertEqual(expected["shell"],
+                                 bool(malleus.tools_of_kind(agent, malleus.SHELL_TOOLS)))
+
+    def test_the_names_of_the_tools_are_the_shared_ones(self):
+        names = self.EXPECTED["names"]
+        self.assertEqual(set(names["edit"]), malleus.EDIT_TOOLS)
+        self.assertEqual(set(names["shell"]), malleus.SHELL_TOOLS)
+
+
 if __name__ == "__main__":
     unittest.main()
